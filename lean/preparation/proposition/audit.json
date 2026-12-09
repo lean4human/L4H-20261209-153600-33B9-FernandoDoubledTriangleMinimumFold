@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The guard excludes the zero-length grid. Side length one lies in the domain and has a two-face subdivision.",
+      "clause": "side-length",
+      "conclusion": "The same equality classification is asserted at each positive size, with the fold threshold depending on that size.",
+      "definitions": "On the natural numbers the guard 0 < n gives exactly the integers n ≥ 1 in Theorem 1.1 and the conclusion of §6.",
+      "dependencies": "The positivity convention is supplied by §1.2, Theorem 1.1, and §2.3, which define the family used again in §6.",
+      "hypotheses": "Only positivity is required of n. There is no primitivity, parity, or lower cutoff other than one.",
+      "nonvacuity": "For every allowed n the base (n−1,0,0) gives an up cell, so both sheets have a face and admit binary colorings.",
+      "quantifiers": "For every positive integer side length, every face coloring of that particular subdivision is considered.",
+      "scope_and_credit": "The domain is the Fernando–Dhananjaya–Ranasinghe–Priyadarshani doubled family with β equal to the positive integer n.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the only cell on each sheet is the up cell of base (0,0,0). Offset two is impossible at that size.",
+      "clause": "doubled-grid-and-coloring",
+      "conclusion": "Each source face has exactly one encoding, and the Boolean function encodes all black and white assignments on those faces.",
+      "definitions": "The base triples (i,j,n−1−i−j) and (i,j,n−2−i−j) represent the up and down unit triangles of §2.3. The sheet bit labels the two copies.",
+      "dependencies": "Section 2.3 gives the triangles and identity boundary gluing. Lemma 2.3 identifies this doubled subdivision with T(n).",
+      "hypotheses": "The base coordinates are nonnegative and the offset sums are exact, as required by the index bounds on U(i,j) and D(i,j).",
+      "nonvacuity": "The two sheet labels give distinct faces even when a pair of opposite-sheet faces shares several boundary edges.",
+      "quantifiers": "A coloring is an arbitrary function on all cells of both sheets, with one Boolean chosen independently for each face.",
+      "scope_and_credit": "The coordinates implement the four authors' planar subdivision. False and true as sheet labels fix the front and back respectively.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The three corners each see one face corner per sheet. Any other boundary lattice point sees three per sheet, and an interior point sees six on its own sheet.",
+      "clause": "vertex-gluing",
+      "conclusion": "The incident-corner list retains each incident corner once. Gluing identifies a boundary vertex across sheets while interior vertices remain separate.",
+      "definitions": "A zero coordinate identifies the boundary. Subtracting one unit on an axis finds up corners, and subtracting units on two axes finds down corners.",
+      "dependencies": "Section 2.3 supplies the vertex identification. Lemma 2.4 counts the local corners for the two resulting vertex degrees.",
+      "hypotheses": "The coordinate tests in atUp and atDown ensure the resulting base has nonnegative coordinates and the exact sum for its cell type.",
+      "nonvacuity": "The corner triple (n,0,0) is present at every positive side length and the combined list there has two entries.",
+      "quantifiers": "Each coordinate triple of sum n is checked for both sheet labels. Both checks at a boundary point use the same joined list.",
+      "scope_and_credit": "The list construction formalizes vertex incidence from the paper and retains multiplicity as in its definition of vertex degree.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At degree two, the difference is −2, 0, or 2 and divisibility forces opposite face colors. At degree six the allowable black counts are 0, 3, and 6.",
+      "clause": "good-coloring",
+      "conclusion": "Lean Good is equivalent to the paper's b(v) − w(v) ≡ 0 mod 3 at every glued vertex.",
+      "definitions": "The countP calls count true and false on the incident-corner list. The counts are coerced to integers before taking their signed difference.",
+      "dependencies": "Definition 2.1 gives the congruence and Lemmas 2.2 and 2.4 explain the local degrees and allowed counts.",
+      "hypotheses": "The arbitrary input coloring assigns one Boolean to each face. Its arithmetic constraint is the divisibility of that integer difference by three.",
+      "nonvacuity": "The two-sided colorings meet the rule at corners, along a side, and in each sheet interior. Both checks coincide at a glued vertex.",
+      "quantifiers": "Good requires the congruence for every coordinate vertex on both sheets, with the duplicate boundary checks imposing the same condition.",
+      "scope_and_credit": "The goodness rule is Definition 2.1 of the source paper, used by the authors both in the lower bound and in the equality question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the unique up base has all coordinates zero. The three omitted axes give three different seam edges incident to the same two faces.",
+      "clause": "edge-gluing-and-fold-count",
+      "conclusion": "Fold compares the two neighboring Boolean colors for inequality, and foldCount counts exactly the edges passing that test.",
+      "definitions": "Each edge is keyed by an up cell and the axis of its omitted corner. A zero constant coordinate gives the front and back copies of that cell, and a positive one gives an up and a down cell on the same sheet.",
+      "dependencies": "Definition 2.1 gives the fold predicate, §2.3 gives the gluing, and the proof of Proposition 3.2 identifies the two incident faces in the seam and interior cases.",
+      "hypotheses": "A seam edge is represented only at sheet false. Inside a sheet, the positive omitted-axis coordinate lets below subtract its unit to obtain the adjacent down cell.",
+      "nonvacuity": "Each side has n seam segments for all positive n. Every seam edge is folded under a two-sided coloring, and the interior edges are unfolded.",
+      "quantifiers": "The filtered finite set ranges over every geometric edge in the glued subdivision, including every distinct seam segment.",
+      "scope_and_credit": "The count is per edge in the authors' triangulation. Proposition 3.3 obtains 3n from the three sides, each with n unit seam edges.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When n = 1 the two connected components after removing seam adjacencies are single faces. Example 3.4 records the two opposite assignments and three folds.",
+      "clause": "equality-classification",
+      "conclusion": "The forward implication gives uniqueness up to the stated actions. Each symmetry permutes the three degree-two corners and their unique shortest edge paths, which form the seam. With seam adjacencies removed the two connected face components are the sheets, so symmetry preserves or exchanges them and yields the same two assignments.",
+      "definitions": "B_n on the labeled sheets has front value true for black. Its global swap has front value false. These are precisely the two assignments described by the existential.",
+      "dependencies": "Theorem 1.1 identifies 3n as the minimum, Proposition 3.3 gives attainment, and §4.1 gives the coordinate steps along grid edges used to identify shortest paths.",
+      "hypotheses": "The forward direction assumes Good C and exactly 3*n folds. The reverse direction assumes a single constant color on the front and its complement on the back.",
+      "nonvacuity": "Proposition 3.3 supplies B_n with exactly 3n folds and goodness for each positive n. The color-swap observation after Lemma 2.2 supplies the other assignment.",
+      "quantifiers": "For every positive n and every coloring C, the equivalence uses one Boolean front value for all cells of that sheet and its complement for all cells of the other sheet.",
+      "scope_and_credit": "Fernando, Dhananjaya, Ranasinghe, and Priyadarshani ask the second question of §6 and prove the bound and attainment. The fixed TrureTuring declaration gives the full classification.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f523cbe3f3a30b40be31f8caeded36dadf4b72aeffcd4d92d9672689df95fd9a",
+  "repository": "lean4human/L4H-20261209-153600-33B9-FernandoDoubledTriangleMinimumFold",
+  "reviewer_operation": "site-review-1OtSPFfVFE2V2OJw3gUJUcC6IOKRMkHi0kyD18KelDg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Definition 2.1 and §2.3 give the complete domain, gluing, coloring, vertex condition and fold count. The two-sided assignment in Definition 3.1(ii) attains the lower bound by Proposition 3.3 and Theorem 1.1. The frozen equivalence covers both uniqueness at equality and attainment of both labeled representatives. Every triangulation symmetry preserves the three shortest corner-to-corner paths that form the seam. Thus the two labeled assignments comprise the full symmetry and color-exchange orbit appearing in the second question of §6. The first question in §6 has its own coordinate and ranges over primitive Eisenstein parameters.",
+  "source_digest": "224e65bf1072b0187f45eab097a861e046b8a9aef25a7e6ac42a86a6c1514721",
+  "target_id": "proposition"
+}

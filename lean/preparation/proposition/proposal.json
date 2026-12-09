@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(n\\ge 1\\) be an integer.",
+      "id": "side-length",
+      "lean_fragment": "  ∀ (n : ℕ), 0 < n → ∀ C : FernandoDoubledTriangle.Coloring n,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Form \\(\\mathcal T(n)\\) by gluing two copies of the side-\\(n\\) equilateral triangular grid along their matching boundaries. Color its unit triangular faces black or white.",
+      "id": "doubled-grid-and-coloring",
+      "lean_fragment": "abbrev FernandoDoubledTriangle.Cell (n : ℕ) := FernandoDoubledTriangle.Point n 1 ⊕ FernandoDoubledTriangle.Point n 2\n\n/-- The sheet is `false` on the front and `true` on the back. -/\nabbrev FernandoDoubledTriangle.Face (n : ℕ) := Bool × FernandoDoubledTriangle.Cell n\n\nabbrev FernandoDoubledTriangle.Coloring (n : ℕ) := FernandoDoubledTriangle.Face n → Bool",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A glued boundary vertex combines face corners from both sheets, while each interior vertex sees only its own sheet.",
+      "id": "vertex-gluing",
+      "lean_fragment": "def FernandoDoubledTriangle.incidentCorners {n : ℕ} (v : FernandoDoubledTriangle.Point n 0) (s : Bool) : List (FernandoDoubledTriangle.Face n) :=\n  if v.boundary then FernandoDoubledTriangle.sheetCorners v false ++ FernandoDoubledTriangle.sheetCorners v true else FernandoDoubledTriangle.sheetCorners v s",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A coloring \\(C\\) is good if at every vertex the number of black incident face corners minus the number of white incident face corners is divisible by \\(3\\).",
+      "id": "good-coloring",
+      "lean_fragment": "def FernandoDoubledTriangle.Good {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) : Prop :=\n  ∀ v s, (3 : Int) ∣ (FernandoDoubledTriangle.black C (FernandoDoubledTriangle.incidentCorners v s) - FernandoDoubledTriangle.white C (FernandoDoubledTriangle.incidentCorners v s))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The fold count \\(f(C)\\) is the number of edges whose two incident faces have different colors.",
+      "id": "edge-gluing-and-fold-count",
+      "lean_fragment": "abbrev FernandoDoubledTriangle.Edge (n : ℕ) :=\n  { p : FernandoDoubledTriangle.Point n 1 × FernandoDoubledTriangle.Axis × Bool // p.1.coord p.2.1 = 0 → p.2.2 = false }\n\ninstance {n : ℕ} (p : FernandoDoubledTriangle.Point n 1 × FernandoDoubledTriangle.Axis × Bool) :\n    Decidable (p.1.coord p.2.1 = 0 → p.2.2 = false) := inferInstance\n\ndef FernandoDoubledTriangle.below {n : ℕ} (p : FernandoDoubledTriangle.Point n 1) (a : FernandoDoubledTriangle.Axis) (h : p.coord a ≠ 0) : FernandoDoubledTriangle.Point n 2 :=\n  ⟨p.x - FernandoDoubledTriangle.bump a .x, p.y - FernandoDoubledTriangle.bump a .y, p.z - FernandoDoubledTriangle.bump a .z,\n    by have := p.total; cases a <;> simp [FernandoDoubledTriangle.bump, FernandoDoubledTriangle.Point.coord] at * <;> omega⟩\n\n/-- The two faces incident to the edge. -/\ndef FernandoDoubledTriangle.edgeFaces {n : ℕ} (e : FernandoDoubledTriangle.Edge n) : FernandoDoubledTriangle.Face n × FernandoDoubledTriangle.Face n :=\n  let (p, a, s) := e.val\n  (FernandoDoubledTriangle.up s p, if h : p.coord a = 0 then FernandoDoubledTriangle.up true p else FernandoDoubledTriangle.down s (FernandoDoubledTriangle.below p a h))\n\n/-- An edge is folded when its incident faces have different colors. -/\ndef FernandoDoubledTriangle.Fold {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) (e : FernandoDoubledTriangle.Edge n) : Prop :=\n  C (FernandoDoubledTriangle.edgeFaces e).1 ≠ C (FernandoDoubledTriangle.edgeFaces e).2\n\ninstance {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) (e : FernandoDoubledTriangle.Edge n) : Decidable (FernandoDoubledTriangle.Fold C e) := by\n  unfold FernandoDoubledTriangle.Fold\n  infer_instance\n\nnoncomputable def FernandoDoubledTriangle.folds {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) : Finset (FernandoDoubledTriangle.Edge n) := Finset.univ.filter (FernandoDoubledTriangle.Fold C)\n\n/-- The total number of folds in the glued subdivision. -/\nnoncomputable def FernandoDoubledTriangle.foldCount {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) : ℕ := (FernandoDoubledTriangle.folds C).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every \\(n\\ge 1\\), is \\(\\mathcal B_n\\) the only good coloring with \\(f(C)=3n\\), up to symmetries of \\(\\mathcal T(n)\\) and a global exchange of black and white?",
+      "id": "equality-classification",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ C : FernandoDoubledTriangle.Coloring n,\n    (FernandoDoubledTriangle.Good C ∧ FernandoDoubledTriangle.foldCount C = 3 * n) ↔\n      ∃ front : Bool, (∀ t : FernandoDoubledTriangle.Cell n, C (false, t) = front) ∧\n        (∀ t : FernandoDoubledTriangle.Cell n, C (true, t) = !front)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-be74baa7068b9488a8c978cd91a35e4ab11738c3",
+  "reading": {
+    "en": {
+      "contribution": "The proposition characterizes every good coloring of fold count 3n as a uniform color on each labeled sheet with the two sheet colors opposite. The reverse implication records that both assignments attain the minimum.",
+      "credit": "Lakshitha Fernando, Eranda Dhananjaya, Rajitha Ranasinghe, and Dinusha Priyadarshani ask the second question in §6. Their Theorem 1.1 and Proposition 3.3 establish the bound and attainment. TrureTuring contributors give the equality classification in DoubledTriangleFolds.minimum_fold_uniqueness at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+      "motivation": "Theorem 1.1 gives the sharp fold bound 3n for good colorings of the doubled triangular grid. With 2n² faces this gives the minimum Eisenstein isoperimetric ratio 9/2. The equality question asks which colorings attain that minimum.",
+      "statement": "Let \\(n\\ge 1\\) be an integer. Form \\(\\mathcal T(n)\\) by gluing two copies of the side-\\(n\\) equilateral triangular grid along their matching boundaries. Color its unit triangular faces black or white. A coloring \\(C\\) is good if at every vertex the number of black incident face corners minus the number of white incident face corners is divisible by \\(3\\). The fold count \\(f(C)\\) is the number of edges whose two incident faces have different colors. Let \\(\\mathcal B_n\\) color the entire front sheet black and the entire back sheet white.\n\nFor every \\(n\\ge 1\\), is \\(\\mathcal B_n\\) the only good coloring with \\(f(C)=3n\\), up to symmetries of \\(\\mathcal T(n)\\) and a global exchange of black and white?",
+      "title": "Is the two-sided coloring the unique fold minimizer on a doubled triangle?"
+    },
+    "zh": {
+      "contribution": "目标刻画每个正整数 n 下折痕数为 3n 的所有良着色。每张面片内部同色，两张面片颜色相反。反向蕴含说明整体互换颜色所得的两种标记着色均达到下界。",
+      "credit": "Lakshitha Fernando、Eranda Dhananjaya、Rajitha Ranasinghe 和 Dinusha Priyadarshani 在第 6 节提出第二问，并在定理 1.1 与命题 3.3 证明下界及其可达性。取等分类由 TrureTuring 的固定声明 DoubledTriangleFolds.minimum_fold_uniqueness 给出。",
+      "motivation": "定理 1.1 给出边长 n 的双三角剖分上良着色的折痕数下界 3n，且该下界可以达到。剖分共有 2n² 个面，对应的 Eisenstein 等周比最小值为 9/2。",
+      "statement": "设 \\(n\\ge 1\\) 为整数。把两张边长为 \\(n\\) 的等边三角形网格沿对应的边界粘合，得到三角剖分 \\(\\mathcal T(n)\\)。将每个单位三角形面染成黑色或白色。若在每个顶点处，与之关联的黑色面角数减去白色面角数所得的差可被 \\(3\\) 整除，则称着色 \\(C\\) 为良着色。折痕数 \\(f(C)\\) 是两侧面颜色相异的边数。记 \\(\\mathcal B_n\\) 为正面所有面染黑、背面所有面染白的着色。\n\n对每个 \\(n\\ge 1\\)，在 \\(\\mathcal T(n)\\) 的对称及整体交换黑白两色的意义下，\\(\\mathcal B_n\\) 是否为唯一满足 \\(f(C)=3n\\) 的良着色？",
+      "title": "双三角形的最少折痕良着色是否只有双面着色？"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-153600-33B9-FernandoDoubledTriangleMinimumFold",
+  "review_scope": {
+    "boundary_cases": "A coordinate zero glues the corresponding boundary vertex and seam edges across sheets. At n = 1 there is one up cell on each sheet, no down cells, and three seam edges indexed by the three omitted axes.",
+    "correspondence": {
+      "conclusion": "For every such n, the colorings that are good with precisely 3n folds are exactly the two opposite sheetwise constant assignments. The converse gives goodness and attainment for both assignments.",
+      "correspondence": "A shortest edge path between two distinct degree-two corners has length n. Each step must transfer one unit from the first corner's nonzero coordinate to the second, so the third coordinate stays zero on the entire path. The three unique paths form the seam, which every triangulation symmetry therefore preserves. Removing seam adjacencies leaves the two connected triangular sheets, so symmetries preserve or exchange the sheets. Global color exchange gives both labeled representatives.",
+      "definitions": "Under z = n − x − y, a vertex is a sum-n triple. The up and down cell bases have offsets one and two. The definitions attach sheet labels to faces, join corner lists at boundary vertices, and represent each seam edge once.",
+      "hypotheses": "The domain is all n ≥ 1 and all two-color assignments to the unit faces. Goodness tests divisibility by three of the signed corner count, and the forward implication requires exactly 3n folds.",
+      "reviewer": "site-review-1OtSPFfVFE2V2OJw3gUJUcC6IOKRMkHi0kyD18KelDg",
+      "scope": "The equivalence addresses the complete second question in §6 for the doubled T(n) family. The first question in that section concerns the boundedness of the minimum ratio over all primitive Eisenstein parameters and is equivalent to Schwartz's Conjecture C by Corollary 1.3(ii).",
+      "source_statement": "ArXiv 2611.12065v1, §6, second unnumbered question on printed page 11, asks whether B_n is the unique good coloring of T(n) with 3n folds up to triangulation symmetries and global color exchange."
+    },
+    "dependencies": "The source correspondence uses Definition 2.1, §2.3, Lemmas 2.2–2.4, Definition 3.1(ii), Proposition 3.3, Example 3.4 and §§4.1 and 4.3. The frozen Lean definitions use Mathlib for finite types, finset cardinality and arithmetic.",
+    "domains": "The parameter is natural and positive, the colors and sheet labels are Boolean, corner differences are integers, and the fold count is the cardinality of a finite set of edges.",
+    "nonvacuity": "Proposition 3.3 gives a good coloring with 3n folds for every positive n. Global color exchange preserves goodness and the fold count, and each sheet contains at least one up cell, so the two assignments are distinct.",
+    "preparer": "site-publication-be74baa7068b9488a8c978cd91a35e4ab11738c3",
+    "reviewer": "site-review-1OtSPFfVFE2V2OJw3gUJUcC6IOKRMkHi0kyD18KelDg",
+    "source_sha256": "224e65bf1072b0187f45eab097a861e046b8a9aef25a7e6ac42a86a6c1514721",
+    "target_digest": "e5843f0ee9abc9a1dbc3fbbf76259c2a0cdd3048240f003d4ea124c6a015adb2"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Lakshitha Fernando",
+      "Eranda Dhananjaya",
+      "Rajitha Ranasinghe",
+      "Dinusha Priyadarshani"
+    ],
+    "locator": "arXiv:2611.12065v1, §6, second unnumbered question (printed p. 11).",
+    "path": "README.md",
+    "prior_credit": "Fernando, Dhananjaya, Ranasinghe and Priyadarshani establish the minimum 3n in Theorem 1.1 and show that the two-sided coloring attains it in Proposition 3.3. The TrureTuring contributors classify all equality cases in DoubledTriangleFolds.minimum_fold_uniqueness. Every triangulation symmetry permutes the degree-two vertices and the unique shortest edge paths between them, namely the three glued sides. It therefore preserves or exchanges the two sheets. The two labeled minimizers in the formal statement are exactly the symmetry and color-swap orbit of the two-sided coloring.",
+    "revision": "be74baa7068b9488a8c978cd91a35e4ab11738c3",
+    "sha256": "224e65bf1072b0187f45eab097a861e046b8a9aef25a7e6ac42a86a6c1514721"
+  },
+  "source_digest": "224e65bf1072b0187f45eab097a861e046b8a9aef25a7e6ac42a86a6c1514721",
+  "sources": {
+    "README.md": {
+      "sha256": "224e65bf1072b0187f45eab097a861e046b8a9aef25a7e6ac42a86a6c1514721"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fintype.BigOperators\nimport Mathlib.Algebra.Order.BigOperators.Group.Finset\n\n/-- The three barycentric axes of the triangular grid. -/\ninductive FernandoDoubledTriangle.Axis where\n  | x | y | z\n  deriving DecidableEq\n\ninstance : Fintype FernandoDoubledTriangle.Axis where\n  elems := {.x, .y, .z}\n  complete a := by cases a <;> simp\n\n/-- A triple of nonnegative barycentric coordinates summing to `n - offset`.\nThe additive constraint excludes down faces when `n = 1`. -/\n@[ext] structure FernandoDoubledTriangle.Point (n offset : ℕ) where\n  x : ℕ\n  y : ℕ\n  z : ℕ\n  total : x + y + z + offset = n\n  deriving DecidableEq\n\nnoncomputable instance (n d : ℕ) : Fintype (FernandoDoubledTriangle.Point n d) :=\n  Fintype.ofInjective (fun p : FernandoDoubledTriangle.Point n d =>\n    ((⟨p.x, by have := p.total; omega⟩ : Fin (n+1)),\n     (⟨p.y, by have := p.total; omega⟩ : Fin (n+1)))) (by\n      intro p q h\n      have hx := congrArg (fun a : Fin (n+1) × Fin (n+1) => a.1.val) h\n      have hy := congrArg (fun a : Fin (n+1) × Fin (n+1) => a.2.val) h\n      change p.x = q.x at hx\n      change p.y = q.y at hy\n      have := p.total\n      have := q.total\n      exact FernandoDoubledTriangle.Point.ext hx hy (by omega))\n\ndef FernandoDoubledTriangle.Point.coord {n d : ℕ} (p : FernandoDoubledTriangle.Point n d) : FernandoDoubledTriangle.Axis → ℕ\n  | .x => p.x\n  | .y => p.y\n  | .z => p.z\n\n/-- A unit cell in one planar subdivision. -/\nabbrev FernandoDoubledTriangle.Cell (n : ℕ) := FernandoDoubledTriangle.Point n 1 ⊕ FernandoDoubledTriangle.Point n 2\n\n/-- The sheet is `false` on the front and `true` on the back. -/\nabbrev FernandoDoubledTriangle.Face (n : ℕ) := Bool × FernandoDoubledTriangle.Cell n\n\nabbrev FernandoDoubledTriangle.Coloring (n : ℕ) := FernandoDoubledTriangle.Face n → Bool\n\nabbrev FernandoDoubledTriangle.up {n : ℕ} (s : Bool) (p : FernandoDoubledTriangle.Point n 1) : FernandoDoubledTriangle.Face n := (s, .inl p)\nabbrev FernandoDoubledTriangle.down {n : ℕ} (s : Bool) (p : FernandoDoubledTriangle.Point n 2) : FernandoDoubledTriangle.Face n := (s, .inr p)\n\n/-- Boundary points belong to both sheets after gluing. -/\ndef FernandoDoubledTriangle.Point.boundary {n : ℕ} (p : FernandoDoubledTriangle.Point n 0) : Prop := p.x = 0 ∨ p.y = 0 ∨ p.z = 0\n\ninstance {n : ℕ} (p : FernandoDoubledTriangle.Point n 0) : Decidable p.boundary := by unfold FernandoDoubledTriangle.Point.boundary; infer_instance\n\ndef FernandoDoubledTriangle.bump (a b : FernandoDoubledTriangle.Axis) : ℕ := if a = b then 1 else 0\ndef FernandoDoubledTriangle.bumpPair (a b : FernandoDoubledTriangle.Axis) : ℕ := if a = b then 0 else 1\n\ndef FernandoDoubledTriangle.atUp {n : ℕ} (v : FernandoDoubledTriangle.Point n 0) (s : Bool) (a : FernandoDoubledTriangle.Axis) : Option (FernandoDoubledTriangle.Face n) :=\n  if h : 0 < v.coord a then\n    some (FernandoDoubledTriangle.up s ⟨v.x - FernandoDoubledTriangle.bump a .x, v.y - FernandoDoubledTriangle.bump a .y, v.z - FernandoDoubledTriangle.bump a .z,\n      by have := v.total; cases a <;> simp [FernandoDoubledTriangle.bump, FernandoDoubledTriangle.Point.coord] at * <;> omega⟩)\n  else none\n\ndef FernandoDoubledTriangle.atDown {n : ℕ} (v : FernandoDoubledTriangle.Point n 0) (s : Bool) (a : FernandoDoubledTriangle.Axis) : Option (FernandoDoubledTriangle.Face n) :=\n  if h : FernandoDoubledTriangle.bumpPair a .x ≤ v.x ∧ FernandoDoubledTriangle.bumpPair a .y ≤ v.y ∧ FernandoDoubledTriangle.bumpPair a .z ≤ v.z then\n    some (FernandoDoubledTriangle.down s ⟨v.x - FernandoDoubledTriangle.bumpPair a .x, v.y - FernandoDoubledTriangle.bumpPair a .y, v.z - FernandoDoubledTriangle.bumpPair a .z,\n      by have := v.total; cases a <;> simp [FernandoDoubledTriangle.bumpPair] at * <;> omega⟩)\n  else none\n\ndef FernandoDoubledTriangle.sheetCorners {n : ℕ} (v : FernandoDoubledTriangle.Point n 0) (s : Bool) : List (FernandoDoubledTriangle.Face n) :=\n  [FernandoDoubledTriangle.atUp v s .x, FernandoDoubledTriangle.atUp v s .y, FernandoDoubledTriangle.atUp v s .z,\n    FernandoDoubledTriangle.atDown v s .x, FernandoDoubledTriangle.atDown v s .y, FernandoDoubledTriangle.atDown v s .z].filterMap id\n\n/-- The incident face corners. Boundary points combine both sheets. Each\ninterior point checks its own sheet. -/\ndef FernandoDoubledTriangle.incidentCorners {n : ℕ} (v : FernandoDoubledTriangle.Point n 0) (s : Bool) : List (FernandoDoubledTriangle.Face n) :=\n  if v.boundary then FernandoDoubledTriangle.sheetCorners v false ++ FernandoDoubledTriangle.sheetCorners v true else FernandoDoubledTriangle.sheetCorners v s\n\ndef FernandoDoubledTriangle.black {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) (faces : List (FernandoDoubledTriangle.Face n)) : Int :=\n  faces.countP C\n\ndef FernandoDoubledTriangle.white {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) (faces : List (FernandoDoubledTriangle.Face n)) : Int :=\n  faces.countP (fun f => !C f)\n\n/-- At each quotient vertex, including each sheet interior vertex, the number\nof black corners minus the number of white corners is divisible by three. -/\ndef FernandoDoubledTriangle.Good {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) : Prop :=\n  ∀ v s, (3 : Int) ∣ (FernandoDoubledTriangle.black C (FernandoDoubledTriangle.incidentCorners v s) - FernandoDoubledTriangle.white C (FernandoDoubledTriangle.incidentCorners v s))\n\n/-- An edge is the up triangle and its omitted corner. At both endpoints,\nthe coordinate on the omitted corner's axis has the same value. A positive\nvalue gives one edge on each sheet. A zero value gives one seam edge,\nrepresented with sheet `false`. -/\nabbrev FernandoDoubledTriangle.Edge (n : ℕ) :=\n  { p : FernandoDoubledTriangle.Point n 1 × FernandoDoubledTriangle.Axis × Bool // p.1.coord p.2.1 = 0 → p.2.2 = false }\n\ninstance {n : ℕ} (p : FernandoDoubledTriangle.Point n 1 × FernandoDoubledTriangle.Axis × Bool) :\n    Decidable (p.1.coord p.2.1 = 0 → p.2.2 = false) := inferInstance\n\ndef FernandoDoubledTriangle.below {n : ℕ} (p : FernandoDoubledTriangle.Point n 1) (a : FernandoDoubledTriangle.Axis) (h : p.coord a ≠ 0) : FernandoDoubledTriangle.Point n 2 :=\n  ⟨p.x - FernandoDoubledTriangle.bump a .x, p.y - FernandoDoubledTriangle.bump a .y, p.z - FernandoDoubledTriangle.bump a .z,\n    by have := p.total; cases a <;> simp [FernandoDoubledTriangle.bump, FernandoDoubledTriangle.Point.coord] at * <;> omega⟩\n\n/-- The two faces incident to the edge. -/\ndef FernandoDoubledTriangle.edgeFaces {n : ℕ} (e : FernandoDoubledTriangle.Edge n) : FernandoDoubledTriangle.Face n × FernandoDoubledTriangle.Face n :=\n  let (p, a, s) := e.val\n  (FernandoDoubledTriangle.up s p, if h : p.coord a = 0 then FernandoDoubledTriangle.up true p else FernandoDoubledTriangle.down s (FernandoDoubledTriangle.below p a h))\n\n/-- An edge is folded when its incident faces have different colors. -/\ndef FernandoDoubledTriangle.Fold {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) (e : FernandoDoubledTriangle.Edge n) : Prop :=\n  C (FernandoDoubledTriangle.edgeFaces e).1 ≠ C (FernandoDoubledTriangle.edgeFaces e).2\n\ninstance {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) (e : FernandoDoubledTriangle.Edge n) : Decidable (FernandoDoubledTriangle.Fold C e) := by\n  unfold FernandoDoubledTriangle.Fold\n  infer_instance\n\nnoncomputable def FernandoDoubledTriangle.folds {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) : Finset (FernandoDoubledTriangle.Edge n) := Finset.univ.filter (FernandoDoubledTriangle.Fold C)\n\n/-- The total number of folds in the glued subdivision. -/\nnoncomputable def FernandoDoubledTriangle.foldCount {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) : ℕ := (FernandoDoubledTriangle.folds C).card\n\n/-- Fernando, Dhananjaya, Ranasinghe and Priyadarshani, §6, second question.\n    The two minimum-fold good colorings on the labeled sheets are global color swaps. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ C : FernandoDoubledTriangle.Coloring n,\n    (FernandoDoubledTriangle.Good C ∧ FernandoDoubledTriangle.foldCount C = 3 * n) ↔\n      ∃ front : Bool, (∀ t : FernandoDoubledTriangle.Cell n, C (false, t) = front) ∧\n        (∀ t : FernandoDoubledTriangle.Cell n, C (true, t) = !front)\n",
+    "state": "preparing",
+    "target_digest": "e5843f0ee9abc9a1dbc3fbbf76259c2a0cdd3048240f003d4ea124c6a015adb2"
+  },
+  "target_id": "proposition"
+}
