@@ -9,5 +9,36 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-153600-33B9-FernandoDoubledTriangleMinimumFold",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(n\\ge 1\\) be an integer. Form \\(\\mathcal T(n)\\) by gluing two copies of the side-\\(n\\) equilateral triangular grid along their matching boundaries. Color its unit triangular faces black or white. A coloring \\(C\\) is good if at every vertex the number of black incident face corners minus the number of white incident face corners is divisible by \\(3\\). The fold count \\(f(C)\\) is the number of edges whose two incident faces have different colors. Let \\(\\mathcal B_n\\) color the entire front sheet black and the entire back sheet white.\n\nFor every \\(n\\ge 1\\), is \\(\\mathcal B_n\\) the only good coloring with \\(f(C)=3n\\), up to symmetries of \\(\\mathcal T(n)\\) and a global exchange of black and white?",
+          "title": "Is the two-sided coloring the unique fold minimizer on a doubled triangle?",
+          "value": "The equality question classifies the colorings attaining the sharp fold bound and hence the colorings attaining the minimum Eisenstein isoperimetric ratio of 9/2 on the doubled-triangle family."
+        },
+        "zh": {
+          "statement": "设 \\(n\\ge 1\\) 为整数。把两张边长为 \\(n\\) 的等边三角形网格沿对应的边界粘合，得到三角剖分 \\(\\mathcal T(n)\\)。将每个单位三角形面染成黑色或白色。若在每个顶点处，与之关联的黑色面角数减去白色面角数所得的差可被 \\(3\\) 整除，则称着色 \\(C\\) 为良着色。折痕数 \\(f(C)\\) 是两侧面颜色相异的边数。记 \\(\\mathcal B_n\\) 为正面所有面染黑、背面所有面染白的着色。\n\n对每个 \\(n\\ge 1\\)，在 \\(\\mathcal T(n)\\) 的对称及整体交换黑白两色的意义下，\\(\\mathcal B_n\\) 是否为唯一满足 \\(f(C)=3n\\) 的良着色？",
+          "title": "双三角形的最少折痕良着色是否只有双面着色？",
+          "value": "取等情形的分类确定哪些良着色达到折痕数的最优下界，因而也确定双三角形族上哪些着色的 Eisenstein 等周比达到最小值 9/2。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Lakshitha Fernando",
+          "Eranda Dhananjaya",
+          "Rajitha Ranasinghe",
+          "Dinusha Priyadarshani"
+        ],
+        "locator": "arXiv:2611.12065v1, §6, second unnumbered question (printed p. 11).",
+        "path": "README.md",
+        "prior_credit": "Fernando, Dhananjaya, Ranasinghe and Priyadarshani establish the minimum 3n in Theorem 1.1 and show that the two-sided coloring attains it in Proposition 3.3. The TrureTuring contributors classify all equality cases in DoubledTriangleFolds.minimum_fold_uniqueness. Every triangulation symmetry permutes the degree-two vertices and the unique shortest edge paths between them, namely the three glued sides. It therefore preserves or exchanges the two sheets. The two labeled minimizers in the formal statement are exactly the symmetry and color-swap orbit of the two-sided coloring.",
+        "revision": "be74baa7068b9488a8c978cd91a35e4ab11738c3",
+        "sha256": "224e65bf1072b0187f45eab097a861e046b8a9aef25a7e6ac42a86a6c1514721"
+      },
+      "state": "preparing",
+      "target_digest": "e5843f0ee9abc9a1dbc3fbbf76259c2a0cdd3048240f003d4ea124c6a015adb2"
+    }
+  }
 }
