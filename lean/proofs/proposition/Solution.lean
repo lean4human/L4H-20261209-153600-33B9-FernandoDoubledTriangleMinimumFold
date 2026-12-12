@@ -86,7 +86,10 @@ private theorem map_filterMap_id {α β : Type} (f : α → β) (xs : List (Opti
     (xs.filterMap id).map f = (xs.map (Option.map f)).filterMap id := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => cases x <;> simp [List.filterMap, ih]
+  | cons x xs ih =>
+    cases x with
+    | none => exact ih
+    | some a => exact congrArg (List.cons (f a)) ih
 
 private theorem sheetCorners_transport {n : ℕ} (v : DoubledTriangleFolds.Point n 0) (s : Bool) :
     (DoubledTriangleFolds.sheetCorners v s).map (faceEquiv n) =
@@ -156,7 +159,10 @@ private theorem fold_transport {n : ℕ} (C : FernandoDoubledTriangle.Coloring n
   have hback := congrArg Prod.snd (edgeFaces_transport e)
   change faceEquiv n (DoubledTriangleFolds.edgeFaces e).1 = _ at hfront
   change faceEquiv n (DoubledTriangleFolds.edgeFaces e).2 = _ at hback
-  unfold DoubledTriangleFolds.Fold FernandoDoubledTriangle.Fold
+  change C (faceEquiv n (DoubledTriangleFolds.edgeFaces e).1) ≠
+      C (faceEquiv n (DoubledTriangleFolds.edgeFaces e).2) ↔
+    C (FernandoDoubledTriangle.edgeFaces (edgeEquiv e)).1 ≠
+      C (FernandoDoubledTriangle.edgeFaces (edgeEquiv e)).2
   rw [hfront, hback]
 
 private theorem foldCount_transport {n : ℕ} (C : FernandoDoubledTriangle.Coloring n) :
